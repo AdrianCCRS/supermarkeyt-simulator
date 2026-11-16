@@ -214,7 +214,7 @@ body {
     color: var(--contorno); background: var(--crema); border: 2px solid var(--contorno); cursor: pointer;
 }
 .perfil button:hover { background: var(--arena); }
-/* Ranking (top 5): panel de pixel art 160 x 120 sobre la pared, a escala entera --ur. Coordenadas = las de ranking-layout.json. */
+/* Ranking (top 5): panel de pixel art 160 x 120 sobre la pared, escalado con --ur. */
 .pared-ranking { --ur: 2; --u1: calc(1px * var(--ur)); }
 @media (max-width: 359px) { .pared-ranking { --ur: 1; } }
 .pared-ranking.flotante { position: absolute; z-index: 3; left: 16px; top: calc(var(--alto-cielo) + var(--alto-toldo) + 40px); }
@@ -226,7 +226,7 @@ body.grande .pared-ranking { display: none; }
 .rk {
     position: relative; width: calc(160 * var(--u1)); height: calc(120 * var(--u1));
     background: url("../img/ranking/panel-ranking.png") 0 0 / 100% 100% no-repeat; image-rendering: pixelated;
-    font: 8px/1 "Press Start 2P", system-ui, sans-serif; color: #ead4aa;
+    font: calc(8px * var(--ur))/1 "Press Start 2P", system-ui, sans-serif; color: #ead4aa;
 }
 .rk.rk-vacio { background-image: url("../img/ranking/ranking-vacio.png"); }
 .rk > * { position: absolute; }

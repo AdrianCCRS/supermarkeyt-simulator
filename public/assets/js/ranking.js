@@ -183,9 +183,9 @@ const Ranking = (function () {
             const caja = $id('ranking-pared'), juego = document.querySelector('.escenario');
             if (!caja || !juego) { return; }
             const libre = juego.getBoundingClientRect().left;             // hueco de pared a la izquierda del juego
-            const flota = libre >= 192;                                   // 160 de panel (x1) + 32 de margen
+            const flota = libre >= 272;                                   // panel x1,5 + 32 de margen
             caja.classList.toggle('flotante', flota);
-            const ur = flota ? (libre >= 352 ? 2 : 1) : (window.innerWidth >= 352 ? 2 : 1);   // siempre escala ENTERA
+            const ur = flota ? (libre >= 352 ? 2 : 1.5) : (window.innerWidth >= 320 ? 2 : 1.5);
             caja.style.setProperty('--ur', String(ur));
         }
         window.addEventListener('resize', colocar);

@@ -55,7 +55,7 @@ const Api = (function () {
             puntos: Number.isFinite(puntos) ? Math.max(0, Math.round(puntos)) : 0     // los calcula el juego; el servidor los recorta si no son posibles
         }),
         /** Top 5 y, si hay apodo, tu posición: {top: [{posicion, apodo, puntos}], yo: null | {apodo, puntos, posicion}} */
-        ranking:        () => request('GET', 'ranking.php'),
+        ranking:        (fresco) => request('GET', 'ranking.php' + (fresco ? '?_=' + Date.now() : '')),   // fresco: salta la caché del navegador (30 s)
         /** Errores: 422 apodo inválido · 409 ya lo usa otro · 429 cambiado hace menos de 24 h (mensaje en español en err.mensaje) */
         fijarApodo:     (apodo) => request('POST', 'apodo.php', { apodo: apodo }),
         venta:          (id) => request('GET', 'ventas.php?id=' + encodeURIComponent(id)),

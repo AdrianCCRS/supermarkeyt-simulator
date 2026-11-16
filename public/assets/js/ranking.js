@@ -54,6 +54,8 @@ const Ranking = (function () {
             v.yoFuera = { posicion: yo.posicion, apodo: String(yo.apodo || ''), puntos: yo.puntos };
         } else if (yo && !yo.apodo && yo.puntos > 0) {
             v.pie = 'Elige un apodo para salir en el ranking';
+        } else if (yo && yo.apodo && !yo.posicion) {
+            v.pie = 'Cierra una jornada para entrar al ranking';     // el puntaje cuenta al cerrar la jornada, no antes
         }
         return v;
     }
@@ -115,11 +117,11 @@ const Ranking = (function () {
         function avisar() { oyentes.slice().forEach((fn) => { try { fn(estado); } catch (e) { /* un oyente roto no afecta a los demás */ } }); }
         function poner(nuevo) { estado = nuevo; avisar(); }
 
-        function cargar() {
+        function cargar(fresco) {
             const n = ++ultima;
             poner({ fase: 'cargando', top: estado.top, yo: estado.yo });
             let p;
-            try { p = Promise.resolve(api.ranking()); } catch (e) { p = Promise.reject(e); }
+            try { p = Promise.resolve(api.ranking(!!fresco)); } catch (e) { p = Promise.reject(e); }
             return p.then((d) => {
                 if (n !== ultima) { return estado; }
                 if (!d || !Array.isArray(d.top)) { throw new Error('respuesta inesperada'); }
@@ -143,7 +145,7 @@ const Ranking = (function () {
                 local.apodo = (r && r.apodo) || v.apodo;
                 local.preguntado = true;
                 guardar();
-                cargar();                                 // el ranking se refresca solo, sin esperarlo
+                cargar(true);                             // el ranking se refresca solo, sin esperarlo
                 return local.apodo;
             }, (e) => Promise.reject({ status: (e && e.status) || 0, mensaje: (e && e.mensaje) || 'No se pudo guardar el apodo' }));
         }
@@ -164,7 +166,7 @@ const Ranking = (function () {
     const vacio = { getItem() { return null; }, setItem() {} };
     function almacenDelNavegador() { try { return window.localStorage || vacio; } catch (e) { return vacio; } }
     const api = typeof Api !== 'undefined'
-        ? { ranking: () => Api.ranking(), fijarApodo: (a) => Api.fijarApodo(a) }
+        ? { ranking: (f) => Api.ranking(f), fijarApodo: (a) => Api.fijarApodo(a) }
         : { ranking: () => Promise.reject(new Error('sin api')), fijarApodo: () => Promise.reject(new Error('sin api')) };
     const inst = crear(api, typeof window !== 'undefined' ? almacenDelNavegador() : vacio);
 
@@ -242,7 +244,7 @@ const Ranking = (function () {
             const bApodo = $id('btn-apodo');
             if (bApodo) { bApodo.addEventListener('click', () => abrirDialogo()); }
             const bAct = $id('ranking-actualizar');
-            if (bAct) { bAct.addEventListener('click', () => { inst.cargar(); bAct.blur(); }); }
+            if (bAct) { bAct.addEventListener('click', () => { inst.cargar(true); bAct.blur(); }); }
 
             // Código de recuperación (= el UUID del navegador): copiarlo y pegarlo en otro navegador
             const bCopiar = $id('btn-codigo'), bPegar = $id('btn-pegar-codigo');

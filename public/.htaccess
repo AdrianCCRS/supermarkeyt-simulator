@@ -16,3 +16,24 @@ Options -Indexes
     # Solo con HTTPS ya funcionando (si no, el navegador bloquearía el sitio). Quita el # cuando lo tengas:
     # Header always set Strict-Transport-Security "max-age=31536000"
 </IfModule>
+
+# Caché del navegador: sin esto cada visita vuelve a pedir ~170 archivos. Los scripts del juego llevan ?v=<commit>,
+# así que pueden guardarse un año; las imágenes y la fuente cambian poco (un día); el CSS no lleva versión (una hora).
+<IfModule mod_headers.c>
+    <FilesMatch "\.(png|ttf|woff2?)$">
+        Header set Cache-Control "public, max-age=86400"
+    </FilesMatch>
+    <FilesMatch "\.(css)$">
+        Header set Cache-Control "public, max-age=3600"
+    </FilesMatch>
+    <FilesMatch "\.js$">
+        Header set Cache-Control "public, max-age=3600"
+        SetEnvIf Request_URI "vendor/" vendor
+        Header set Cache-Control "public, max-age=604800, immutable" env=vendor
+    </FilesMatch>
+    <If "%{QUERY_STRING} =~ /(^|&)v=/">
+        <FilesMatch "\.js$">
+            Header set Cache-Control "public, max-age=31536000, immutable"
+        </FilesMatch>
+    </If>
+</IfModule>
